@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدار المنذر</title>
+<meta name="claude:search" content="بوابة تعليمية عربية للعلوم والرياضيات للصفين الرابع والخامس بطابع محطة فضائية كرتونية. يختار الطالب الصف والمادة والفصل والدرس ثم يحل تدريبًا يُصحَّح فورًا، ويجرب مختبرًا افتراضيًا لحالات المادة ومحاكاة ثلاثية الأبعاد للنظام الشمسي وأطوار القمر والليل والنهار، مع ركن لتدريبات TIMSS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="assets/mascot-face.webp" type="image/webp">
+</head>
+<body>
+<style>
+#login{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at top,#2a3a8f,#0c1033 75%);display:grid;place-items:center;padding:18px;overflow:auto}
+body.locked{overflow:hidden}
+.login-box{width:min(100%,440px);background:var(--bg2);border:1px solid var(--line);border-radius:28px;padding:26px;display:grid;gap:12px;text-align:center;box-shadow:0 30px 80px #0008}
+.login-art{position:relative}.login-box .login-art img{width:100%;height:clamp(130px,26vh,230px);object-fit:cover;object-position:57% 14%;border-radius:20px;display:block}
+.login-art .bubble{position:absolute;top:10px;left:10px;max-width:42%;font-size:13.5px}
+.login-box h1{font-size:42px;color:var(--sun);margin:4px 0 0;text-shadow:0 4px 0 #b3402a}
+.login-box input{font-size:26px;text-align:center;letter-spacing:4px;padding:12px;border-radius:16px;border:2px solid var(--line);background:#0f1330;color:var(--ink);width:100%}
+.login-box input#login-name{letter-spacing:0;font-size:22px}
+.who{display:grid;gap:10px}.who button{display:grid;gap:2px;padding:14px;font-size:22px}.who small{font-size:14px;font-weight:600;opacity:.85}.who-q{margin:0 0 8px;font-size:20px;font-weight:800}
+.admin-entry{margin-top:14px;text-align:center}.admin-entry summary{cursor:pointer;color:var(--mute);font-size:14px}.admin-entry form{display:grid;gap:10px;margin-top:10px}
+#teacher-form{display:grid;gap:10px}
+.login-box select{font:inherit;font-size:20px;font-weight:700;padding:12px;border-radius:16px;border:2px solid var(--line);background:#0f1330;color:var(--ink);width:100%}
+#name-form{display:grid;gap:10px}
+.login-box form{display:grid;gap:12px}
+#login-msg,#name-msg{min-height:1.4em;color:var(--sun);margin:0}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
+.user-chip button{min-height:38px;font-size:14px;padding:.1em .9em}
+.author{margin:6px 0 14px;font-size:18px;color:var(--mute)}.author b{color:var(--sun)}.login-author{margin:-4px 0 10px;text-align:center;font-size:16px}
+</style>
+<div id="login" hidden>
+  <div class="login-box">
+    <div class="login-art"><img src="assets/hero.webp" width="1920" height="1200" alt="مستكشف المنذر يلوّح بيده على محطة الفضاء"><p class="bubble" id="login-bubble">أهلًا! أنا مستكشف المنذر. اكتب رمزك لنبدأ الرحلة.</p></div>
+    <h1>مدار المنذر</h1>
+    <p class="author login-author">إعداد: <b>أ. وديعة علي</b></p>
+    <div id="login-step-code">
+      <p class="who-q">من أنت؟</p>
+      <div class="who">
+        <button type="button" id="who-student"><b>أنا طالب</b><small>اكتب اسمك واختر صفك</small></button>
+        <button type="button" id="who-teacher"><b>أنا معلمة</b><small>ادخلي برمزك لتفتحي لوحتك</small></button>
+        <button type="button" id="who-visitor" class="ghost"><b>زائر</b><small>تصفّح الموقع كاملًا دون تسجيل</small></button>
+      </div>
+      <details class="admin-entry"><summary>دخول الإدارة</summary>
+        <form id="login-form" autocomplete="off">
+          <label for="login-code">رمز الإدارة</label>
+          <input id="login-code" inputmode="numeric" autocomplete="off" placeholder="الرمز" aria-describedby="login-msg">
+          <button type="submit" id="login-go">دخول</button>
+          <p id="login-msg" aria-live="polite"></p>
+        </form>
+      </details>
+    </div>
+    <div id="login-step-teacher" hidden>
+      <form id="teacher-form" autocomplete="off">
+        <label for="login-teacher">اكتبي رمز المعلمة الخاص بك</label>
+        <input id="login-teacher" inputmode="numeric" autocomplete="off" placeholder="الرمز" aria-describedby="teacher-msg">
+        <button type="submit" id="teacher-go">افتحي لوحتي</button>
+        <button type="button" class="ghost" id="teacher-back">رجوع</button>
+        <p id="teacher-msg" aria-live="polite"></p>
+      </form>
+    </div>
+    <div id="login-step-name" hidden>
+      <form id="name-form" autocomplete="off">
+        <label for="login-name">أهلًا بك! اكتب اسمك الثنائي</label>
+        <input id="login-name" maxlength="40" placeholder="مثال: محمد أحمد">
+        <label for="login-cls">اختر صفك</label>
+        <select id="login-cls"><option value="">— اختر صفك —</option></select>
+        <button type="submit" id="name-go">ابدأ</button>
+        <button type="button" class="ghost" id="name-back">رجوع</button>
+        <p id="name-msg" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</div>
+<div id="print-area"></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#home"><img src="assets/mascot-face.webp" width="256" height="256" alt="">مدار المنذر</a>
+    <nav class="nav" aria-label="الأقسام">
+      <a href="#home" data-nav="home">الرئيسية</a>
+      <a href="#practice" data-nav="practice">تدريبات الدروس</a>
+      <a href="#lab" data-nav="lab">المختبرات</a>
+      <a href="#space" data-nav="space">الفضاء 3D</a>
+      <a href="#timss" data-nav="timss">ركن TIMSS</a>
+      <a href="#me" data-nav="me" id="nav-me" hidden>نتائجي</a>
+    </nav>
+    <div class="user-chip" id="user-chip" hidden><span id="user-name"></span><button type="button" class="ghost" id="logout">خروج</button></div>
+  </div>
+</header>
+
+<main>
+<!-- ============ الرئيسية ============ -->
+<style>
+.hero{padding:28px 0 10px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(42px,7vw,72px);color:var(--sun);text-shadow:0 5px 0 #b3402a;margin:0}
+.hero .sub{font-size:clamp(20px,2.6vw,27px);font-weight:700;margin:.2em 0}
+.hero .school{color:var(--mute);font-size:18px;margin-bottom:22px}
+.hero img{width:100%;height:auto;border-radius:28px;box-shadow:0 24px 50px #0009,0 0 0 4px #ffffff14}
+.grades{display:flex;gap:14px;flex-wrap:wrap}
+.grades button{font-size:22px;min-height:64px;padding:.3em 1.6em}
+.grades button[aria-pressed=true]{background:var(--mint);box-shadow:0 5px 0 #23977d;color:#04332a}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:26px 0 40px}
+.card{display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:28px;color:#1a1530;text-decoration:none;min-height:220px;position:relative;overflow:hidden;box-shadow:0 10px 0 #0004;transition:transform .15s}
+.card:hover{transform:translateY(-4px)}
+.card h2{font-size:26px;margin:0}
+.card p{margin:0;font-size:16px}
+.card .ic{width:118px;height:118px;margin:-10px -8px 0 0;filter:drop-shadow(0 10px 12px #0003)}
+.card .go{margin-top:auto;font-weight:800}
+.c1{background:var(--sun)}.c2{background:var(--mint)}.c3{background:var(--sky)}.c4{background:var(--coral);color:#fff}
+.stats{display:flex;gap:10px;flex-wrap:wrap;padding-bottom:30px}
+.stats span{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:6px 14px;font-size:15px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.hero img{max-width:420px;margin:auto;order:-1}}
+@media(max-width:460px){.cards{grid-template-columns:1fr}.card{min-height:0}}
+</style>
+<section data-view="home" id="v-home">
+  <div class="hero"><div class="wrap">
+    <div>
+      <h1>مدار المنذر</h1>
+      <p class="sub">بوابة العلوم والرياضيات التفاعلية</p>
+      <p class="school" id="school-name">مدرسة المنذر بن ساوى التميمي الابتدائية للبنين</p>
+      <p class="author" id="author">إعداد: <b>أ. وديعة علي</b></p>
+      <div class="grades" role="group" aria-label="اختر صفك">
+        <button type="button" data-grade="4" id="grade-4">الصف الرابع</button>
+        <button type="button" data-grade="5" id="grade-5">الصف الخامس</button>
+      </div>
+    </div>
+    <div class="hero-art"><img src="assets/hero.webp" width="1920" height="1200" alt="مستكشف المنذر، طالب بالزي المدرسي وحقيبة الظهر، يلوّح بيده ويحمل بوصلة الكواكب على محطة مدار المنذر الفضائية"><p class="bubble" id="hero-bubble">أهلًا! أنا <b>مستكشف المنذر</b>. هيا نكتشف العلوم والرياضيات معًا!</p></div>
+  </div></div>
+  <div class="wrap">
+    <div class="cards">
+      <a class="card c1" href="#practice"><img class="ic" src="assets/icon-books.webp" width="288" height="288" alt=""><h2>تدريبات الدروس</h2><p>اختر الصف والمادة والدرس وابدأ التدريب.</p><span class="go">ابدأ ←</span></a>
+      <a class="card c2" href="#lab"><img class="ic" src="assets/icon-flask.webp" width="288" height="288" alt=""><h2>المختبرات الافتراضية</h2><p>عشرون مختبرًا: القوى، الضوء، الصوت، دورة الماء، الكسور، الزوايا وغيرها.</p><span class="go">ادخل المختبر ←</span></a>
+      <a class="card c3" href="#space"><img class="ic" src="assets/icon-planet.webp" width="288" height="288" alt=""><h2>الفضاء 3D</h2><p>ثمانية مشاهد: الكواكب، القمر، الفصول، الخسوف والكسوف وغيرها.</p><span class="go">انطلق ←</span></a>
+      <a class="card c4" href="#timss"><img class="ic" src="assets/icon-trophy.webp" width="288" height="288" alt=""><h2>ركن TIMSS</h2><p>تدريبات الاختبار الدولي من صفحة الوزارة.</p><span class="go">افتح الركن ←</span></a>
+    </div>
+    <div class="stats" id="home-stats"></div>
+  </div>
+</section>
+
+<!-- ============ تدريبات الدروس ============ -->
+<style>
+.pg{padding:26px 0 50px}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px}
+.crumbs button{min-height:40px;font-size:15px;padding:.2em 1em;background:var(--card);color:var(--ink);box-shadow:none}
+.crumbs span{color:var(--mute)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.pick button{flex-direction:column;align-items:flex-start;text-align:start;min-height:110px;border-radius:20px;padding:16px 18px;background:var(--card);color:var(--ink);box-shadow:0 6px 0 #0005;font-size:20px}
+.pick button small{font-weight:400;color:var(--mute);font-size:15px}
+.lessons{display:grid;gap:10px}
+.lesson{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border-radius:18px;padding:12px 16px}
+.lesson b{font-size:19px}
+.lesson .code{display:inline-block;background:var(--sun);color:#2a1d00;border-radius:10px;padding:0 10px;margin-inline-end:6px;font-size:16px}
+.lesson .meta{font-size:14px;color:var(--mute);margin-inline-end:auto}
+.lesson .score{font-size:14px;background:#3fd7b522;color:var(--mint);border-radius:10px;padding:2px 10px}
+.warn{background:#ffd23f1a;border:1px dashed #ffd23f88;border-radius:16px;padding:10px 14px;font-size:15px;margin-bottom:16px}
+</style>
+<section data-view="practice" id="v-practice">
+  <div class="wrap pg">
+    <h2 style="font-size:36px">تدريبات الدروس</h2>
+    <div class="guide"><img src="assets/mascot-face.webp" width="256" height="256" alt=""><p id="practice-guide">اختر صفك، ثم الفصل الدراسي والمادة والدرس.</p></div>
+    <nav class="crumbs" id="crumbs" aria-label="مسار الاختيار"></nav>
+    <div id="pick-area"></div>
+  </div>
+</section>
+
+<!-- ============ صفحة التدريب ============ -->
+<style>
+.quiz h2{font-size:32px}
+.qref{font-size:15px;color:var(--mute);margin-bottom:16px}
+.q{background:var(--bg2);border:2px solid var(--line);border-radius:20px;padding:16px 18px;margin-bottom:14px}
+.q.ok{border-color:var(--mint)}.q.bad{border-color:var(--coral)}
+.q p.t{font-size:20px;font-weight:700;margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opts label{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:8px 14px;cursor:pointer;min-height:48px}
+.opts input{width:22px;height:22px;accent-color:var(--sun)}
+.q input[type=text]{font-size:20px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#0f1330;color:var(--ink);width:min(100%,280px)}
+.fb{margin-top:10px;font-size:16px;display:none}
+.q.done .fb{display:block}
+.fb .v{font-weight:800}
+.q.ok .v{color:var(--mint)}.q.bad .v{color:var(--coral)}
+.result{display:none;font-size:24px;font-weight:800;background:var(--card);border-radius:20px;padding:16px 20px;margin:16px 0}
+.result.on{display:block}
+.qactions{display:flex;gap:12px;flex-wrap:wrap}
+</style>
+<section data-view="lesson" id="v-lesson">
+  <div class="wrap pg quiz" id="quiz"></div>
+</section>
+
+<!-- ============ المختبر الافتراضي ============ -->
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+.beaker{position:relative;border-radius:0 0 40px 40px;border:5px solid #cfe1ff;border-top:none;background:linear-gradient(#ffffff08,#5ab8ff12);aspect-ratio:4/3.2;overflow:hidden}
+.beaker canvas{width:100%;height:100%;display:block}
+.flame{height:26px;margin:6px auto 0;width:60%;border-radius:0 0 50% 50%;background:linear-gradient(var(--coral),var(--sun));opacity:0;transition:opacity .3s}
+.state{font-size:34px;font-weight:800;color:var(--sun);margin:0}
+.thermo{height:18px;border-radius:9px;background:linear-gradient(90deg,#5ab8ff,#3fd7b5,#ffd23f,#ff6b4a);position:relative;margin:12px 0 4px}
+.thermo i{position:absolute;top:-6px;width:6px;height:30px;border-radius:3px;background:#fff;box-shadow:0 0 0 3px #14183a}
+.labctl{display:grid;gap:12px}
+.labctl input[type=range]{width:100%;height:36px;accent-color:var(--sun)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:760px){.lab{grid-template-columns:1fr}}
+.back{display:inline-block;color:var(--mute);text-decoration:none;margin-bottom:8px;font-weight:700}
+.chip{min-height:44px;font-size:15px;padding:.2em .9em;background:var(--card);color:var(--ink);box-shadow:none;border-radius:14px}
+.chip[aria-pressed=true]{background:var(--sun);color:#2a1d00}
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.lab-card{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:24px;background:var(--bg2);border:2px solid var(--line);border-top:10px solid var(--c);color:var(--ink);text-decoration:none;min-height:210px;transition:transform .15s}
+.lab-card:hover{transform:translateY(-4px)}
+.lab-card h3{font-size:23px;margin:0}.lab-card p{margin:0;font-size:16px}.lab-card small{color:var(--mute)}
+.lab-card .tag{align-self:flex-start;background:var(--c);color:#1a1530;border-radius:10px;padding:0 10px;font-size:14px;font-weight:700}
+.lab-card .go{margin-top:auto;color:var(--sun);font-weight:800}
+.lab-canvas{width:100%;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at center,#232a6a,#0b0e26 80%);border:1px solid var(--line)}
+.lab-canvas canvas{width:100%;height:100%;display:block;touch-action:manipulation}
+.lab-svg{background:#f7f9ff;border-radius:24px;padding:10px}.lab-svg svg{width:100%;height:auto;display:block}
+.body-svg{background:radial-gradient(ellipse at center,#232a6a,#0b0e26 80%)}
+.labctl .info{font-size:20px;font-weight:800;color:var(--sun);margin:0}
+.labctl label{display:grid;gap:2px}.labctl label.check{display:flex;gap:8px;align-items:center}.labctl input[type=checkbox]{width:22px;height:22px}
+.formula{background:#3fd7b522;border-radius:14px;padding:8px 12px;margin:0;font-weight:700}
+.lx-table{width:100%;border-collapse:collapse;font-size:15px}.lx-table th,.lx-table td{border-bottom:1px solid var(--line);padding:5px;text-align:start}
+.lab-sort{display:grid;gap:14px}
+.sort-card{background:var(--card);border-radius:24px;padding:26px;display:grid;gap:14px;justify-items:center;text-align:center}
+.sort-card b{font-size:30px}.sort-card small{color:var(--mute)}
+.sort-fb{margin:0;padding:12px 16px;border-radius:16px;font-weight:700}.sort-fb.ok{background:#3fd7b533}.sort-fb.bad{background:#ff6a4533}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bins div{background:var(--bg2);border-radius:18px;padding:12px;min-height:90px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.bins h4{width:100%;margin:0 0 4px}.bins span{background:var(--card);border-radius:10px;padding:2px 10px;font-size:14px}
+</style>
+<section data-view="lab" id="v-labs">
+  <div class="wrap pg">
+    <h2 style="font-size:36px">المختبرات الافتراضية</h2>
+    <div class="guide"><img src="assets/mascot-face.webp" width="256" height="256" alt=""><p>العالِم الصغير يجرّب ويغيّر ويلاحظ! اختر مختبرًا، وبعد التجربة جرّب سؤال الدرس.</p></div>
+    <p class="note">عشرون مختبرًا، كل واحد مرتبط بدرس من كتب العلوم والرياضيات للصفين الرابع والخامس، في الفصلين الدراسيين.</p>
+    <div class="chips" id="lab-filter" data-g="all" style="margin:14px 0"><button type="button" class="chip" data-g="all" aria-pressed="true">الكل</button><button type="button" class="chip" data-g="4" aria-pressed="false">الصف الرابع</button><button type="button" class="chip" data-g="5" aria-pressed="false">الصف الخامس</button></div>
+    <div class="chips" id="lab-term" data-t="all" style="margin:0 0 14px"><button type="button" class="chip" data-t="all" aria-pressed="true">الفصلان</button><button type="button" class="chip" data-t="1" aria-pressed="false">الفصل الدراسي الأول</button><button type="button" class="chip" data-t="2" aria-pressed="false">الفصل الدراسي الثاني</button></div>
+    <div class="lab-grid" id="lab-grid"></div>
+  </div>
+</section>
+
+<section data-view="labx" id="v-labx">
+  <div class="wrap pg" id="labx"></div>
+</section>
+
+<section data-view="lab-matter" id="v-lab">
+  <div class="wrap pg">
+    <a class="back" href="#lab">→ كل المختبرات</a>
+    <h2 style="font-size:34px">تغيّرات حالة المادة</h2>
+    <p class="note">حرّك مؤشر الحرارة أو اضغط «سخّن» و«برّد» وراقب جسيمات الماء.</p>
+    <div class="lab">
+      <div>
+        <div class="beaker"><canvas id="lab-canvas" aria-label="جسيمات الماء داخل الكأس"></canvas></div>
+        <div class="flame" id="lab-flame"></div>
+      </div>
+      <div class="panel labctl">
+        <p class="state" id="lab-state">سائل</p>
+        <p id="lab-desc" style="margin:0"></p>
+        <div class="thermo" dir="ltr" aria-hidden="true"><i id="lab-mark"></i></div>
+        <label for="lab-temp">درجة الحرارة: <b id="lab-tval"></b> سْ</label>
+        <input type="range" id="lab-temp" dir="ltr" min="-30" max="130" step="1" value="25">
+        <div class="row">
+          <button type="button" class="coral" id="lab-heat">سخّن</button>
+          <button type="button" class="mint" id="lab-cool">برّد</button>
+          <button type="button" class="ghost" id="lab-reset">إعادة الضبط</button>
+        </div>
+        <p class="note" id="lab-points">ماء نقي: يتجمد عند ٠ سْ ويغلي عند ١٠٠ سْ.</p>
+        <a class="btn" id="lab-question" href="#lesson-s5-05">افتح سؤال الدرس</a>
+        <p class="note" style="margin:0">الأسئلة من درس «تغيرات حالة المادة» في كتاب علوم الصف الخامس.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ الفضاء 3D ============ -->
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--card);color:var(--ink);box-shadow:none}
+.tabs button[aria-selected=true]{background:var(--sun);color:#2a1d00}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.view3d{position:relative;background:radial-gradient(ellipse at center,#232a6a,#0b0e26 75%);border-radius:24px;overflow:hidden;aspect-ratio:4/3;touch-action:none;cursor:grab;border:1px solid var(--line)}
+.view3d canvas{width:100%;height:100%;display:block}
+.view3d .hint{position:absolute;bottom:8px;inset-inline-start:12px;font-size:13px;color:var(--mute);pointer-events:none}
+.ctl{display:grid;gap:10px}
+.ctl label{font-size:15px;display:grid;gap:2px}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--sun)}
+.info{font-size:20px;font-weight:800;color:var(--sun)}
+#phase-canvas{width:150px;height:150px;display:block;margin:0 auto;background:#0b0e26;border-radius:50%}
+.phasebtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.phasebtns button{min-height:44px;font-size:13px;padding:2px 4px;background:var(--card);color:var(--ink);box-shadow:none;border-radius:12px}
+.phasebtns button[aria-pressed=true]{background:var(--mint);color:#04332a}
+#param-btns{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+@media(max-width:860px){.stage{grid-template-columns:1fr}.view3d{aspect-ratio:1/1}}
+</style>
+<section data-view="space" id="v-space">
+  <div class="wrap pg">
+    <h2 style="font-size:36px">الفضاء 3D</h2>
+    <div class="guide"><img src="assets/mascot-face.webp" width="256" height="256" alt=""><p>بوصلتي جاهزة! اسحب المشهد لتدوير الكاميرا، واستعمل التكبير والتصغير لترى الكواكب عن قرب.</p></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-solar" data-scene="solar" aria-selected="true">النظام الشمسي</button>
+      <button type="button" role="tab" id="tab-moon" data-scene="moon" aria-selected="false">أطوار القمر</button>
+      <button type="button" role="tab" id="tab-day" data-scene="day" aria-selected="false">الليل والنهار</button>
+      <button type="button" role="tab" id="tab-seasons" data-scene="seasons" aria-selected="false">الفصول الأربعة</button>
+      <button type="button" role="tab" id="tab-eclipse" data-scene="eclipse" aria-selected="false">الخسوف والكسوف</button>
+      <button type="button" role="tab" id="tab-shadow" data-scene="shadow" aria-selected="false">الظل خلال اليوم</button>
+      <button type="button" role="tab" id="tab-zodiac" data-scene="zodiac" aria-selected="false">البروج السماوية</button>
+      <button type="button" role="tab" id="tab-planets" data-scene="planets" aria-selected="false">قارن بين الكواكب</button>
+    </div>
+    <div class="stage">
+      <div class="view3d" id="space-view"><canvas id="space-canvas"></canvas><span class="hint">اسحب لتدوير المشهد، واستخدم عجلة الفأرة أو إصبعين للتقريب</span></div>
+      <div class="panel ctl">
+        <div class="info" id="space-info"></div>
+        <p class="note" id="space-desc" style="margin:0"></p>
+        <div id="inset-wrap" hidden><canvas id="phase-canvas" width="300" height="300" aria-label="المنظر كما يُرى من الأرض"></canvas></div>
+        <div id="moon-tools" hidden>
+          <label for="moon-pos">موقع القمر في مداره<input type="range" id="moon-pos" min="0" max="359" step="1" value="90"></label>
+          <div class="phasebtns" id="phase-btns"></div>
+        </div>
+        <div id="param-tools" class="ctl" hidden>
+          <label for="scene-param" id="param-slider"><span><span id="param-label"></span>: <b id="param-val"></b></span><input type="range" id="scene-param" min="0" max="10" step="1" value="0"></label>
+          <div class="phasebtns" id="param-btns"></div>
+          <label id="param-check-wrap" style="display:flex;gap:8px;align-items:center" hidden><input type="checkbox" id="param-check" style="width:22px;height:22px">مدار القمر مائل (كما في الواقع)</label>
+          <p class="note" id="param-note" style="margin:0"></p>
+        </div>
+        <div id="cam-tools" class="ctl">
+          <label for="cam-yaw">زاوية الدوران<input type="range" id="cam-yaw" min="-180" max="180" step="1" value="0"></label>
+          <label for="cam-pitch">زاوية الميل<input type="range" id="cam-pitch" min="5" max="90" step="1" value="55"></label>
+          <label for="cam-zoom">التقريب<input type="range" id="cam-zoom" min="50" max="300" step="5" value="100"></label>
+          <label for="sim-speed">سرعة الحركة<input type="range" id="sim-speed" min="0" max="100" step="1" value="30"></label>
+        </div>
+        <div class="row" id="play-row">
+          <button type="button" id="sim-play">إيقاف مؤقت</button>
+          <button type="button" class="ghost" id="zoom-in" aria-label="تقريب">+</button>
+          <button type="button" class="ghost" id="zoom-out" aria-label="تبعيد">−</button>
+          <button type="button" class="ghost" id="sim-reset">إعادة الضبط</button>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="show-labels" checked style="width:22px;height:22px">إظهار الأسماء</label>
+        <p class="note" style="margin:0">الأحجام والمسافات ليست بمقياس رسم حقيقي، بل مكبّرة للتوضيح.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ركن TIMSS ============ -->
+<style>
+.timss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+.timss .panel{display:grid;gap:12px;align-content:start}
+.timss .btn{font-size:20px;min-height:64px}
+@media(max-width:700px){.timss{grid-template-columns:1fr}}
+</style>
+<section data-view="timss" id="v-timss">
+  <div class="wrap pg">
+    <h2 style="font-size:36px">ركن TIMSS</h2>
+    <div class="guide"><img src="assets/mascot-face.webp" width="256" height="256" alt=""><p>هذا تحدٍّ عالمي! تدرّب جيدًا لترفع اسم البحرين.</p></div>
+    <p>تدريبات الاختبار الدولي للرياضيات والعلوم على صفحة وزارة التربية والتعليم. تُفتح الصفحة في تبويب جديد، وإذا طُلب تسجيل الدخول فاستخدم حسابك المدرسي.</p>
+    <div class="timss">
+      <div class="panel">
+        <h3>الصف الرابع</h3>
+        <a class="btn" id="timss-g4" target="_blank" rel="noopener noreferrer" href="https://moebh.sharepoint.com/Sites/BHR_eTIMSS_Dashboard_G4">ابدأ تدريب TIMSS – الصف الرابع</a>
+      </div>
+      <div class="panel">
+        <h3>الصف الخامس</h3>
+        <a class="btn" id="timss-g5" target="_blank" rel="noopener noreferrer" aria-disabled="true">رابط الصف الخامس يُضاف لاحقًا</a>
+        <p class="note" id="timss-g5-note">يضيف المسؤول الرابط في ملف البيانات (timss.grade5Url) فيظهر هنا تلقائيًا.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}
+.stats-row div{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid}
+.stats-row b{font-size:26px;color:var(--sun)}.stats-row span{color:var(--mute);font-size:15px}
+.cls-tabs{margin:16px 0}.cls-tabs small{opacity:.7;margin-inline-start:4px}
+.dash-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin:10px 0}
+.dash-head h3{margin:0;font-size:26px}
+.dash-table{width:100%;border-collapse:collapse;font-size:15px;background:var(--bg2);border-radius:16px;overflow:hidden}
+.dash-table th{background:var(--card);text-align:start;padding:8px}.dash-table td{border-top:1px solid var(--line);padding:7px 8px}
+.dash-table tr.has{cursor:pointer}.dash-table tr.has:hover td{background:#ffffff0d}
+.dash-table .code{font-family:ui-monospace,monospace;letter-spacing:1px;color:var(--sun);white-space:nowrap}
+.pct{display:inline-block;min-width:56px;padding:0 8px;border-radius:8px;background:linear-gradient(90deg,#3fd7b555 var(--p),transparent var(--p));}
+.import{margin-top:16px;display:grid;gap:10px}.import h3{margin:0}
+.import textarea{width:100%;font:14px ui-monospace,monospace;direction:ltr;padding:10px;border-radius:12px;border:2px solid var(--line);background:#0f1330;color:var(--ink)}
+.detail{margin-top:12px}.detail h4{margin:0 0 8px;font-size:20px}
+details.panel summary{cursor:pointer;font-size:18px}
+#print-area{display:none}
+@media print{body>*:not(#print-area){display:none!important}#print-area{display:block;color:#000}
+ .print-page{page-break-after:always;font-family:Tahoma,sans-serif}.print-page h2{font-size:18px}
+ .cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+ .pcard{border:1.5px dashed #555;border-radius:10px;padding:10px;display:grid;gap:4px;font-size:12px;break-inside:avoid}
+ .pcard strong{font-size:22px;letter-spacing:3px;direction:ltr;text-align:center}}
+</style>
+<section data-view="teacher" id="v-teacher"><div class="wrap pg" id="teacher-root"></div></section>
+<section data-view="admin" id="v-admin"><div class="wrap pg" id="admin-root"></div></section>
+<section data-view="me" id="v-me"><div class="wrap pg" id="me-root"></div></section>
+</main>
+
+<footer class="wrap note" style="padding:20px 18px 40px;text-align:center">مدار المنذر – <span id="foot-school"></span></footer>
+
+<script src="js/config.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/data.js"></script>
+<script src="js/access.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/space.js"></script>
+<script src="js/labs.js"></script>
+</body>
+</html>
